@@ -19,6 +19,7 @@ Commands (print JSON):
   python tg.py recent                    -> what this bot has published (the Bot API can't read channel history)
   python tg.py download MSG_ID out_dir   -> save media Farhod sent (photo/document)
 
+draft.json kinds: "photo" (default, card + caption), "text" (text only, up to 4096), "video" (+ "video_file_id" of a video Farhod sent).
 draft.json: {"n": 3, "version": 2, "ru": "<b>..</b>", "uz": "...", "card_ru": "card_ru.png", "card_uz": "card_uz.png"}
 """
 import hashlib
@@ -201,8 +202,10 @@ def cmd_inbox(after):
             continue
         media = ("photo" if m.get("photo") else "document" if m.get("document") else
                  "voice" if m.get("voice") else "video" if m.get("video") else None)
+        fid = ((m.get("video") or {}).get("file_id") or (m["photo"][-1]["file_id"] if m.get("photo") else None)
+               or (m.get("document") or {}).get("file_id"))
         res.append({"id": m["message_id"], "date": m["date"], "text": m.get("text") or m.get("caption") or "",
-                    "media": media, "voice": bool(m.get("voice")),
+                    "media": media, "file_id": fid, "voice": bool(m.get("voice")),
                     "reply_to": (m.get("reply_to_message") or {}).get("message_id")})
     last = max([r["id"] for r in res], default=after)
     out({"messages": res, "chat_last_id": last})
@@ -216,7 +219,7 @@ def cmd_last_id():
 # ---------------------------------------------------------------- drafts
 def draft_hash(d, ru_img, uz_img):
     h = hashlib.sha256()
-    for part in (d["ru"], d["uz"]):
+    for part in (d["ru"], d["uz"], d.get("kind", "photo"), d.get("video_file_id", "")):
         h.update(part.encode())
     h.update(ru_img)
     h.update(uz_img)
@@ -226,18 +229,30 @@ def draft_hash(d, ru_img, uz_img):
 def load_draft(path):
     d = json.load(open(path, encoding="utf-8"))
     base = os.path.dirname(os.path.abspath(path))
+    kind = d.get("kind", "photo")  # photo (card + caption) | text (text only) | video (file_id of a video Farhod sent)
+    limit = 4096 if kind == "text" else CAPTION_LIMIT
     for k in ("ru", "uz"):
         n = len(re.sub(r"<[^>]+>", "", d[k]))
-        if n > CAPTION_LIMIT:
-            sys.exit(f"{k} caption too long: {n} > {CAPTION_LIMIT} visible chars — shorten it")
-    imgs = {}
-    for k in ("card_ru", "card_uz"):
-        p = d[k] if os.path.isabs(d[k]) else os.path.join(base, d[k])
-        imgs[k] = open(p, "rb").read()
+        if n > limit:
+            sys.exit(f"{k} text too long: {n} > {limit} visible chars — shorten it")
+    if kind == "video" and not d.get("video_file_id"):
+        sys.exit("kind=video needs video_file_id (from `inbox`, the video Farhod sent)")
+    imgs = {"card_ru": b"", "card_uz": b""}
+    if kind == "photo":
+        for k in ("card_ru", "card_uz"):
+            p = d[k] if os.path.isabs(d[k]) else os.path.join(base, d[k])
+            imgs[k] = open(p, "rb").read()
     return d, imgs
 
 
-def send_photo(chat, img, caption):
+def send_post(chat, d, key, img, caption):
+    kind = d.get("kind", "photo")
+    if kind == "text":
+        return api("sendMessage", {"chat_id": chat, "text": caption, "parse_mode": "HTML",
+                                   "link_preview_options": {"is_disabled": True}})
+    if kind == "video":
+        return api("sendVideo", {"chat_id": chat, "video": d["video_file_id"], "caption": caption,
+                                 "parse_mode": "HTML"})
     return api("sendPhoto", {"chat_id": chat, "caption": caption, "parse_mode": "HTML"},
                files={"photo": ("card.png", img)})
 
@@ -253,8 +268,8 @@ def cmd_preview(path):
             "→ <b>верни vN</b> — вернуть версию\n"
             "<i>Отвечаю в течение часа (9:00–22:00).</i>")
     h = api("sendMessage", {"chat_id": OWNER_ID, "text": head, "parse_mode": "HTML"})
-    r = send_photo(OWNER_ID, imgs["card_ru"], d["ru"])
-    u = send_photo(OWNER_ID, imgs["card_uz"], d["uz"])
+    r = send_post(OWNER_ID, d, "ru", imgs["card_ru"], d["ru"])
+    u = send_post(OWNER_ID, d, "uz", imgs["card_uz"], d["uz"])
     g = load_guard()
     g.update({"hash": draft_hash(d, imgs["card_ru"], imgs["card_uz"]), "last": u["message_id"], "published": False})
     save_guard(g)
@@ -262,7 +277,7 @@ def cmd_preview(path):
 
 
 def verify(res):
-    return {"photo": bool(res.get("photo")),
+    return {"photo": bool(res.get("photo")), "video": bool(res.get("video")),
             "entities": sorted({e["type"] for e in res.get("caption_entities", [])})}
 
 
@@ -283,7 +298,7 @@ def cmd_publish(path):
     res = []
     posted = g.get("posted", [])
     for ch, key, text in ((CH_RU, "card_ru", d["ru"]), (CH_UZ, "card_uz", d["uz"])):
-        m = send_photo(ch, imgs[key], text)
+        m = send_post(ch, d, key, imgs[key], text)
         link = f"https://t.me/{ch.lstrip('@')}/{m['message_id']}"
         res.append({"channel": ch, "id": m["message_id"], "link": link, **verify(m)})
         posted.append({"channel": ch, "id": m["message_id"], "date": m["date"],
