@@ -15,6 +15,7 @@ Commands (print JSON):
   python tg.py preview draft.json        -> header + RU card/caption + UZ card/caption to Farhod
   python tg.py publish draft.json        -> post RU -> @nexus_fergana, UZ -> @nexus_fargona. Refuses unless Farhod
                                             approved AFTER the preview of exactly this draft.
+  python tg.py stats                     -> subscriber counts of both channels (for growth tracking)
   python tg.py recent                    -> what this bot has published (the Bot API can't read channel history)
   python tg.py download MSG_ID out_dir   -> save media Farhod sent (photo/document)
 
@@ -308,6 +309,15 @@ def cmd_download(mid, out_dir):
     sys.exit("no owner media with that id in recent updates")
 
 
+def cmd_stats():
+    """Subscriber counts of both channels (the Bot API gives no views/reactions history)."""
+    res = {}
+    for ch in (CH_RU, CH_UZ):
+        n = api("getChatMemberCount", {"chat_id": ch}, ok_fail=True)
+        res[ch] = n
+    out(res)
+
+
 def cmd_check():
     me = api("getMe")
     rep = {"bot": me["username"], "channels": {}}
@@ -326,6 +336,8 @@ def main():
     c = a[0]
     if c == "check":
         cmd_check()
+    elif c == "stats":
+        cmd_stats()
     elif c == "state-get":
         out(state_get())
     elif c == "state-set":

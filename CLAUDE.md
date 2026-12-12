@@ -52,6 +52,17 @@ Always finish with: `last_seen_id = chat_last_id` (from the last inbox call made
 `last-id`), then `python tg.py state-set state.json`. Saving state is mandatory even if something failed — otherwise the next run
 re-processes his messages. If a step fails, notify him with one short line about what failed.
 
+## Channel analysis & fresh ideas (Farhod 12.12: «чтоб канал анализировали и разные интересные креативные посты делали»)
+- Each posting day run `python tg.py stats` and append `{"date","ru","uz"}` to `state.stats` (keep 60). The Bot API gives
+  subscriber counts only — no views/reactions history; never pretend to know them. Ask Farhod to forward screenshots of channel stats if needed.
+- Once a week (Sunday ≥ 18:00 Fergana, track `state.report_on`) send ONE short report via `notify`: subscribers now vs a week ago
+  (RU/UZ), what we posted this week (formats/topics), which format to try next, and **3 fresh post ideas** (hook + format each).
+  Read `style/past_posts.json`, `state.published` and `tg.py recent` first; spot repeating topics/hooks and avoid them.
+- Look at how other business/IT channels in Uzbekistan write only from what Farhod shows you; don't scrape or invent competitors.
+- Ideas must differ in **format AND angle** from the last 5 posts: add new formats beyond the list below (e.g. a «bug report» of a
+  shop day, a receipt/чек-style card, a day timeline, «поиск пропавшей записи», a poll-style post with 3 options, a mini-story in 5 lines,
+  a «что на экране у владельца утром» mock screen, a 1-question challenge to subscribers).
+
 ## Draft format (stored in state.draft)
 ```json
 {"n": 5, "version": 2, "topic": "...", "created": "2026-12-04",
