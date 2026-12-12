@@ -70,6 +70,20 @@ posts keep the same card style (`kicker` = «AI НОВОСТИ» / «ХАКАТ�
 `state.queue` items carry `stream` (1–5) and `slot`. Record `stream` in each draft and in `published`.
 If two slots are waiting for approval at once, send the second preview only after the first is answered.
 
+## Visuals — not only generated cards (Farhod 12.12: «пусть иногда живее будет — фотки из пинтереста/из новостей, а иногда сам красивую рекламу через моушн дизайн»)
+Vary the visual: cards (cards.py) / **real photos** / **motion** / text-only. Don't use generated cards more than 2 posts in a row.
+- **Real photos**: Pinterest and random Google images are NOT allowed (copyright/ToS — a channel can be reported). Use free-licence
+  sources: Unsplash, Pexels, Pixabay, Wikimedia Commons (check the licence on the page); for news use the article's own
+  press/og:image from the publisher's site only if the post links to that article (credit the source in the caption). Download with curl,
+  look at the image yourself, then `kind: "photo"` with `card_ru`/`card_uz` = that file (crop square-ish if needed). Say in the preview
+  where the photo is from. If no good licensed photo exists, fall back to a card.
+- **Motion design (ads, stream 1)**: `pip install -q numpy imageio-ffmpeg`, then `python motion.py spec.json out.mp4` animates any
+  card spec (band reveal, light sweep, push-in), or `python motion.py --photo p.jpg --text "..." out.mp4` for a photo with kinetic text.
+  For a stronger idea write your own Pillow frame script and use `motion.encode(frames, out)` (1080×1080, 30 fps, ≤ 8 s, mp4).
+  **Look at 2–3 extracted frames (ffmpeg -ss) before previewing.** Then `kind: "video"`, `video_file`: out.mp4 (or video_ru/video_uz).
+  Previews show the video to Farhod too. Keep captions short.
+- Use a motion post for about every 3rd ad, a real photo when a news/fact post has a good licensed picture, text-only sometimes.
+
 ## Channel analysis & fresh ideas (Farhod 12.12: «чтоб канал анализировали и разные интересные креативные посты делали»)
 - Each posting day run `python tg.py stats` and append `{"date","ru","uz"}` to `state.stats` (keep 60). The Bot API gives
   subscriber counts only — no views/reactions history; never pretend to know them. Ask Farhod to forward screenshots of channel stats if needed.

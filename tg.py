@@ -19,7 +19,8 @@ Commands (print JSON):
   python tg.py recent                    -> what this bot has published (the Bot API can't read channel history)
   python tg.py download MSG_ID out_dir   -> save media Farhod sent (photo/document)
 
-draft.json kinds: "photo" (default, card + caption), "text" (text only, up to 4096), "video" (+ "video_file_id" of a video Farhod sent).
+draft.json kinds: "photo" (default, card + caption), "text" (text only, up to 4096), "video" (+ "video_file_id" of a video Farhod sent, or "video_file" / "video_ru"+"video_uz" = mp4 you made with motion.py).
+A real photo post is kind "photo" with card_ru/card_uz pointing at the downloaded photo files (jpg/png, <10 MB).
 draft.json: {"n": 3, "version": 2, "ru": "<b>..</b>", "uz": "...", "card_ru": "card_ru.png", "card_uz": "card_uz.png"}
 """
 import hashlib
@@ -235,9 +236,17 @@ def load_draft(path):
         n = len(re.sub(r"<[^>]+>", "", d[k]))
         if n > limit:
             sys.exit(f"{k} text too long: {n} > {limit} visible chars — shorten it")
-    if kind == "video" and not d.get("video_file_id"):
-        sys.exit("kind=video needs video_file_id (from `inbox`, the video Farhod sent)")
     imgs = {"card_ru": b"", "card_uz": b""}
+    if kind == "video":
+        if d.get("video_file_id"):
+            pass
+        elif d.get("video_file") or d.get("video_ru"):
+            for k, key in (("card_ru", "video_ru"), ("card_uz", "video_uz")):
+                p = d.get(key) or d["video_file"]
+                p = p if os.path.isabs(p) else os.path.join(base, p)
+                imgs[k] = open(p, "rb").read()
+        else:
+            sys.exit("kind=video needs video_file_id (a video Farhod sent) or video_file / video_ru+video_uz (mp4 path)")
     if kind == "photo":
         for k in ("card_ru", "card_uz"):
             p = d[k] if os.path.isabs(d[k]) else os.path.join(base, d[k])
@@ -251,8 +260,11 @@ def send_post(chat, d, key, img, caption):
         return api("sendMessage", {"chat_id": chat, "text": caption, "parse_mode": "HTML",
                                    "link_preview_options": {"is_disabled": True}})
     if kind == "video":
-        return api("sendVideo", {"chat_id": chat, "video": d["video_file_id"], "caption": caption,
-                                 "parse_mode": "HTML"})
+        if d.get("video_file_id"):
+            return api("sendVideo", {"chat_id": chat, "video": d["video_file_id"], "caption": caption,
+                                     "parse_mode": "HTML"})
+        return api("sendVideo", {"chat_id": chat, "caption": caption, "parse_mode": "HTML",
+                                 "supports_streaming": True}, files={"video": ("post.mp4", img)})
     return api("sendPhoto", {"chat_id": chat, "caption": caption, "parse_mode": "HTML"},
                files={"photo": ("card.png", img)})
 

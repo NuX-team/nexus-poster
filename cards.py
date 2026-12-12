@@ -313,17 +313,19 @@ LAYOUTS = {"chat": None, "before_after": None, "time": render_time,
            "notifications": render_notifications, "checklist": render_checklist}
 
 
-def render(spec, out):
+def render_any(spec):
     layout = spec.get("layout", "headline")
     if layout in ("time", "notifications", "checklist"):
-        im = LAYOUTS[layout](spec)
-    elif layout == "chat":
-        im = render_chat(spec)
-    elif layout == "before_after":
-        im = render_before_after(spec)
-    else:
-        im = render_headline(spec)
-    im.save(out)
+        return LAYOUTS[layout](spec)
+    if layout == "chat":
+        return render_chat(spec)
+    if layout == "before_after":
+        return render_before_after(spec)
+    return render_headline(spec)
+
+
+def render(spec, out):
+    render_any(spec).save(out)
     return out
 
 
