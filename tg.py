@@ -61,7 +61,9 @@ def token():
 
 
 # Farhod — the only person whose messages count (his Telegram user id, from env NEXUS_OWNER_ID)
-OWNER_ID = int(env("NEXUS_OWNER_ID", required=False) or 0)
+# NEXUS_OWNER_ID may be a comma list: the first id is where we write; messages from any listed id count.
+OWNER_IDS = [int(x) for x in (env("NEXUS_OWNER_ID", required=False) or "0").split(",") if x.strip()]
+OWNER_ID = OWNER_IDS[0]
 
 
 def multipart(fields, files):
@@ -182,7 +184,7 @@ def owner_updates():
     msgs = []
     for u in ups:
         m = u.get("message")
-        if m and m.get("chat", {}).get("id") == OWNER_ID and m.get("from", {}).get("id") == OWNER_ID:
+        if m and m.get("chat", {}).get("id") in OWNER_IDS and m.get("from", {}).get("id") == m["chat"]["id"]:
             msgs.append((u["update_id"], m))
     maxu = max([u["update_id"] for u in ups], default=0)
     return msgs, maxu
