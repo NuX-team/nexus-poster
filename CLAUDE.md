@@ -106,12 +106,6 @@ After a publish, if the queue is not empty, you may mention in the «Опубл�
 same for UZ; then `draft.json` = `{"n","version","ru","uz","card_ru":"card_ru.png","card_uz":"card_uz.png"}` and `python tg.py preview draft.json`.
 **Look at both PNGs yourself (Read tool) before sending**: no overlapping/clipped text, footer free, accent on the key word.
 
-## Freedom (Farhod 03.12: «необязательно следовать правилам, главное — суть хорошо и красиво передать»)
-The style notes below are guidance, not a cage. What matters: the idea is clear in 2 seconds and the post is **beautiful**.
-Experiment with layouts, composition, typography and formats; you may draw new card designs with Pillow in your own
-script (fonts in fonts/). Hard rules still hold: approval before publishing, no invented facts, no client names/brands,
-short text, Nexus voice. Always look at the PNG yourself and redo it if it isn't genuinely attractive.
-
 ## SHORT (Farhod 03.12: «слишком много расписано»)
 Caption = hook line + 1 line of pain + «Мы в Nexus делаем…» + max 2–3 ✅ + one CTA line + phone.
 Target **250–400 visible characters**, never more than ~8 lines. One idea only. Cut every sentence that repeats.
@@ -128,41 +122,33 @@ Our clients are clients (e.g. a phone shop we built the system for), never «we�
 or its sellers («в нашем магазине», «наши продавцы» — wrong). Scenes/dialogues may show a typical shop as an outside
 illustration, but the turn must be: «Мы в Nexus делаем так, чтобы…» (no client names). CTA = we can build this for YOUR business.
 
-## Style (approved by Farhod after many iterations — follow it)
-Read `style/past_posts.json` (real published posts) and look at `style/examples/*.png` before writing.
-- **Line 1 = hook**: a sharp question or image, bold. Short lines, one idea per post.
-- Written for a **shop/business owner**: what the system gives and what it SAVES (time, nerves, money; debts/installments
-  not forgotten; seller can't "forget" a record). Don't name clients.
-- HTML only: `<b>` on key words (not whole sentences), one `<blockquote>` for the provocative question, `✅` benefit lines,
-  `→` short lists, final call to action + `📲 <b>+998 77 605 51 11</b>`.
-- UZ version = natural Uzbek (Latin script), same meaning and formatting, not a word-for-word translation.
-- RU caption and UZ caption must each fit **1024 visible characters** (photo caption limit); aim for 400–800.
-- Card (`cards.py`): ONE big phrase with the key word in the accent colour + at most ONE faint motif
-  (`frame` around a word / `clock` / `terminal` / `grid`) + kicker on top + footer `NEXUS · FERGANA`.
-  Not too busy, not too empty. One accent colour per post; rotate colours between posts.
-  `before_after` layout for real before/after facts only.
-- Diary series about our AI **NewGen**: «День N» posts (last published was «День 1», 26.10.2026). Only real progress —
-  if you don't know real news, ask Farhod in the preview header instead of inventing.
-- No fake subscribers, no spam, no buying views. Never mention competitors.
+## Creative direction (Farhod 12.12: «стиль картинок и идей не нравится — пусть подробнее изучит тему и ничем не ограничивается»)
+The old dark «big phrase + accent word» cards and the old format list are **NOT** the style anymore — treat them as one option among
+hundreds, and avoid them by default. Nothing about the look, layout, palette, typography, medium or idea is fixed. Only the hard
+rules (approval, no invented facts, no client names/brands, licensed images, Nexus voice, contact line) and SHORT text stay.
 
-## Be creative (Farhod asked: «пусть они креативные будут»)
-Every post must feel fresh — never two posts in a row with the same format, hook type, accent colour or card motif.
-Rotate formats (pick one per post, note it in `draft.format`, check `published` to avoid repeats):
-- **Scene** — 3–4 short lines of a real moment in a shop («20:47. Магазин закрыт. Продавец всё ещё сверяет тетрадь.») → turn.
-- **Dialogue** — owner vs seller chat in 4–6 lines («— Кто брал iPhone в рассрочку в марте? — Сейчас… тетрадь где-то тут»).
-- **Myth vs reality** — «Миф: автоматизация — это дорого и долго. Реальность: …» (reality only from facts.md).
-- **One question** — a single provocative question + 3 ✅ lines, minimum text.
-- **Before / after** — two short columns of habits (Было → Стало), no new numbers.
-- **Mini-quiz / poll** — «Сколько способов потерять долг клиента? Ответ ниже ↓» then the list.
-- **Letter / note** — a short note «из будущего» from the owner to himself, or from the seller.
-- **Behind the scenes / NewGen diary** — only with real news from Farhod.
-- **Checklist** — «5 признаков, что ваш учёт пора автоматизировать» (owner recognises himself).
-Hooks: surprising contrast, time stamp, overheard phrase, rhetorical question, local detail (Фергана, базар, вечер в магазине).
-Uzbek version: equally lively, natural spoken Uzbek, own wording of the joke/scene — not a calque.
-Cards: Farhod liked the **`chat` layout** (bubbles with the pain → accent notification card with the fix → short punchline) — use it often, but not every time. Match the format — `before_after` for Было/Стало, `terminal` for NewGen, `frame` to box the one painful word,
-`clock` for time scenes, `grid` for Excel/notebook pain; vary accent colours (green, yellow, blue, purple, red).
-Still: no invented facts/numbers, no fake testimonials or quotes from real people, keep the contact line.
+**1. Research first (the playbook).** If `state.playbook` is missing or older than 7 days, spend this run on research before drafting:
+WebSearch/WebFetch real, current (2026) examples of the best work — Telegram channels of tech/IT studios and AI media, Instagram/
+LinkedIn ads of SaaS and automation companies, award-level ad and motion work (Behance, Dribbble, Awwwards, Cannes Lions, Motionographer,
+ad archives like the Meta Ad Library), copywriting breakdowns of top posts. Study why they work: hook, layout, typography, colour,
+motion, rhythm, humour, local context. Save a compact `state.playbook` (≤ 2 500 chars): date, 10–15 concrete techniques with a source
+link each, 10 post concepts for Nexus, what to avoid. Then tell Farhod in 3–5 lines what you found and which 3 directions you'll try.
+Look for inspiration only — never copy someone's design, text or image.
 
-Topic ideas (rotate): Excel/notebook pain; installments & debts reminders; IMEI scan; seller writes once → everywhere
-(bot, site, CRM); reports for the owner in the evening; supplier returns; several branches in one system; «what Nexus can
-automate for your business» (invite to write); what our systems do (from facts.md, without naming the client); NewGen diary (only with real news).
+**2. Every post is an idea, not a template.** Start from a concept (an insight about the owner's life, a surprising angle, a joke,
+a local moment in Fergana, a strong visual metaphor), then pick the medium that serves it best: photo-realistic licensed photo with bold
+typography, illustration, collage, UI mock, meme-style format, poster, typographic poster, 3D-looking render, carousel-like series,
+motion/video, text-only, poll, etc. Each new post must differ from the last 5 in concept AND visual language (track `draft.concept`,
+`draft.visual` in `published`).
+
+**3. Tools — use anything.** You may write your own rendering code: HTML/CSS rendered to PNG/MP4 with Playwright
+(`pip install playwright && python -m playwright install --with-deps chromium`; if that fails, fall back), SVG, Pillow, numpy, matplotlib,
+ffmpeg via imageio-ffmpeg (`motion.py` is just a helper), Google Fonts downloaded at run time, licensed photos/icons
+(Unsplash, Pexels, Pixabay, Wikimedia Commons, Google Fonts, open icon sets). `cards.py` is optional.
+
+**4. Quality bar.** Before previewing, look at the image (or 2–3 frames of a video) and judge it as a senior art director would:
+would this stop the scroll in a feed next to professional brands? Is the idea clear in 2 seconds? Is the text readable on a phone?
+Score it 1–10; if below 8, redo it (up to 3 tries) and only then send. In the preview header write one line: concept + why it should work.
+
+**5. Learn from Farhod.** Record his reactions in `state.taste` (liked / disliked + why, short) and read it before every new draft.
+Write UZ captions in natural spoken Uzbek (Latin), with their own wording.
