@@ -132,7 +132,10 @@ WebSearch/WebFetch real, current (2026) examples of the best work — Telegram c
 LinkedIn ads of SaaS and automation companies, award-level ad and motion work (Behance, Dribbble, Awwwards, Cannes Lions, Motionographer,
 ad archives like the Meta Ad Library), copywriting breakdowns of top posts. Study why they work: hook, layout, typography, colour,
 motion, rhythm, humour, local context. Save a compact `state.playbook` (≤ 2 500 chars): date, 10–15 concrete techniques with a source
-link each, 10 post concepts for Nexus, what to avoid. Then tell Farhod in 3–5 lines what you found and which 3 directions you'll try.
+link each, 10 post concepts for Nexus, what to avoid. Research must be **deep, not a skim**: at least 15 different searches and 12 fetched pages, in RU, EN and UZ, and **download and look at
+real example images** (≥ 10, with Read) — not only articles about them. Cover: visual design trends 2026, top ad creatives of
+automation/SaaS/fintech brands, best Telegram channels of studios/AI media (RU/UZ), motion-design references, copywriting of viral posts,
+local Uzbek ad culture. Take 15–30 minutes. Then tell Farhod in 3–5 lines what you found and which 3 directions you'll try.
 Look for inspiration only — never copy someone's design, text or image.
 
 **2. Every post is an idea, not a template.** Start from a concept (an insight about the owner's life, a surprising angle, a joke,
